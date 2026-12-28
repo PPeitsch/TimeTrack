@@ -34,7 +34,7 @@ balance against the required hours, with public holidays and absences.
 
 ## Python Version Support
 
-- Python 3.10, 3.11+ (CI and the Docker image use 3.11)
+- Python 3.11.5+ (CI and the Docker image use 3.11)
 
 ## Development Setup
 
