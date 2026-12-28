@@ -57,7 +57,8 @@ User-visible changes also get a line in the `[Unreleased]` section of `CHANGELOG
 
 ## Development Environment
 
-The quickest way to run the app is Docker (`docker compose up --build`, see the README). For
+The quickest way to run the app is Docker (`docker compose up --build` from a clone, which builds the image from
+your code). For
 development:
 
 1. Clone the repository
@@ -73,3 +74,45 @@ development:
 Before opening a pull request, run `black app tests`, `isort app tests`, `mypy app` and
 `pytest tests/`. CI runs the same checks and also builds the Docker image. See
 [WORKFLOW.md](../WORKFLOW.md) for details.
+
+## Project structure
+
+```
+TimeTrack/
+├── app/
+│   ├── config/        # Settings read from the environment
+│   ├── db/            # SQLAlchemy setup
+│   ├── models/        # Data models
+│   ├── routes/        # Blueprints (screens and JSON API)
+│   ├── services/      # Day logic, holidays, importers, demo data
+│   ├── static/        # CSS, JavaScript, icons, vendored Bootstrap
+│   ├── templates/     # Jinja templates
+│   ├── translations/  # Spanish catalog
+│   └── utils/
+├── docker/            # Container entrypoint
+├── docs/screenshots/
+├── migrations/        # Alembic migrations (the only source of the schema)
+├── tests/
+├── docker-compose.yml
+├── Dockerfile
+├── init_db.py         # Interactive first-time setup
+└── run.py             # Application entry point
+```
+
+## Translations
+
+The interface is available in English and Spanish. The EN / ES switch in the navbar (also on the
+login page) changes the language; without a choice, the browser's language is used.
+
+To change or add texts:
+
+```bash
+pybabel extract -F babel.cfg -k _l --no-location --sort-output -o app/translations/messages.pot .
+pybabel update -i app/translations/messages.pot -d app/translations
+# edit app/translations/es/LC_MESSAGES/messages.po
+pybabel compile -d app/translations
+```
+
+Texts used by the JavaScript are listed in `js_messages()` in `app/i18n.py`. To add a language,
+run `pybabel init -i app/translations/messages.pot -d app/translations -l <code>` and add it to
+`LANGUAGES`.

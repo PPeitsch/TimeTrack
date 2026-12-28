@@ -1,18 +1,30 @@
 # TimeTrack
 
 [![Tests](https://github.com/PPeitsch/TimeTrack/actions/workflows/test.yaml/badge.svg)](https://github.com/PPeitsch/TimeTrack/actions/workflows/test.yaml)
-[![codecov](https://codecov.io/gh/PPeitsch/TimeTrack/graph/badge.svg)](https://codecov.io/gh/PPeitsch/TimeTrack)
-[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Flask](https://img.shields.io/badge/Flask-3.1-green.svg)](https://flask.palletsprojects.com/)
-[![Code style: black](https://img.shields.io/badge/Code%20Style-Black-black.svg)](https://github.com/psf/black)
+[![Release](https://img.shields.io/github/v/release/PPeitsch/TimeTrack)](https://github.com/PPeitsch/TimeTrack/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/PPeitsch/TimeTrack.svg)](LICENSE)
 
-TimeTrack is a self-hosted, single-user web app to log your working hours and keep track of
-your balance: how much you worked against what you were supposed to, day by day, week by week
-and month by month. Weekends and public holidays are taken into account automatically, and
-absences (vacation, sick leave, your own codes) are one click away.
+A self-hosted web app for one person to log their working hours and know the balance: how much
+you worked against what you were supposed to, by day, week and month. Weekends and the public
+holidays of your country are already taken into account, and an absence is one click away.
 
 ![Calendar](docs/screenshots/calendar.png)
+
+Try it with sample data (Docker, no clone needed):
+
+```bash
+mkdir timetrack && cd timetrack
+curl -O https://raw.githubusercontent.com/PPeitsch/TimeTrack/main/docker-compose.yml
+docker compose up -d
+```
+
+Open <http://localhost:8000> and log in with `demo` / `demo`.
+
+## Who it is for
+
+For whoever has a set number of hours to work and wants their own record of them: overtime, days
+off, and whether they are ahead or behind. There are no projects, clients, invoices or teams. If
+you need those, look at [Kimai](https://www.kimai.org) or [solidtime](https://www.solidtime.io).
 
 ## Features
 
@@ -25,7 +37,7 @@ absences (vacation, sick leave, your own codes) are one click away.
   ([Nager.Date](https://date.nager.at); for Argentina, [ArgentinaDatos](https://argentinadatos.com)).
 - **Reports** per month with CSV export.
 - **Import** hours from PDF or Excel reports, with a preview before saving.
-- **English and Spanish** interface, **light and dark** themes.
+- **English and Spanish** interface (it follows the browser, with a switch), **light and dark** themes.
 - **Login** with CSRF protection and rate limiting; optional demo mode.
 - PostgreSQL or SQLite. No external requests from the browser (assets are served locally).
 
@@ -40,41 +52,45 @@ absences (vacation, sick leave, your own codes) are one click away.
 
 </details>
 
-## Quick start (Docker)
+## Installation (Docker)
 
-```bash
-git clone https://github.com/PPeitsch/TimeTrack.git
-cd TimeTrack
-docker compose up --build
-```
-
-Open <http://localhost:8000> and log in with `demo` / `demo`. This starts the app with
-PostgreSQL and three months of sample data; the database lives in a Docker volume.
-
-### Using it for real
-
-Create a `.env` file next to `docker-compose.yml`:
+The image is `ghcr.io/ppeitsch/timetrack`, for amd64 and arm64 (a Raspberry Pi works). The
+`docker-compose.yml` above runs it with PostgreSQL and, by default, as a demo with three months
+of sample data. To use it for real, create a `.env` file next to it:
 
 ```bash
 DEMO_MODE=false
 SEED_DEMO=false
-HOLIDAY_COUNTRY=ES          # your country, ISO 3166-1 alpha-2
+HOLIDAY_COUNTRY=ES
 POSTGRES_PASSWORD=change-me
 ```
 
-Then start it and set your login:
+`HOLIDAY_COUNTRY` is your country's ISO 3166-1 alpha-2 code. If you already started the demo, run
+`docker compose down --volumes` first: it deletes the sample database. Then start it and set your
+login:
 
 ```bash
-docker compose up --build -d
+docker compose up -d
 docker compose exec web flask user set-password <username>
 ```
 
-If you already started the demo, run `docker compose down --volumes` first to start from an
-empty database. Behind HTTPS, also set `SESSION_COOKIE_SECURE=true`.
+Behind HTTPS, also set `SESSION_COOKIE_SECURE=true`. To upgrade, run `docker compose pull` and
+`docker compose up -d`; the database schema is updated on start. `TIMETRACK_VERSION=2.2.0` in
+`.env` stays on one version.
+
+### A single container, with SQLite
+
+```bash
+docker run -d --name timetrack -p 8000:8000 -v timetrack-data:/data \
+  -e HOLIDAY_COUNTRY=ES ghcr.io/ppeitsch/timetrack
+docker exec -it timetrack flask user set-password <username>
+```
+
+The database and the secret key live in the `timetrack-data` volume.
 
 ## Manual installation
 
-Requires Python 3.10 or newer. PostgreSQL is optional: SQLite works out of the box.
+Requires Python 3.11.5 or newer. PostgreSQL is optional: SQLite works out of the box.
 
 ```bash
 git clone https://github.com/PPeitsch/TimeTrack.git
@@ -151,48 +167,6 @@ See [`.env.example`](.env.example) for the full list.
 TimeTrack is single-user: there is one account. To publish a demo anyone can try, set
 `DEMO_MODE=true` and run `flask seed demo`; the login page then shows the credentials.
 
-## Languages
-
-The interface is available in English and Spanish. The EN / ES switch in the navbar (also on the
-login page) changes the language; without a choice, the browser's language is used.
-
-To change or add texts:
-
-```bash
-pybabel extract -F babel.cfg -k _l --no-location --sort-output -o app/translations/messages.pot .
-pybabel update -i app/translations/messages.pot -d app/translations
-# edit app/translations/es/LC_MESSAGES/messages.po
-pybabel compile -d app/translations
-```
-
-Texts used by the JavaScript are listed in `js_messages()` in `app/i18n.py`. To add a language,
-run `pybabel init -i app/translations/messages.pot -d app/translations -l <code>` and add it to
-`LANGUAGES`.
-
-## Project structure
-
-```
-TimeTrack/
-├── app/
-│   ├── config/        # Settings read from the environment
-│   ├── db/            # SQLAlchemy setup
-│   ├── models/        # Data models
-│   ├── routes/        # Blueprints (screens and JSON API)
-│   ├── services/      # Day logic, holidays, importers, demo data
-│   ├── static/        # CSS, JavaScript, icons, vendored Bootstrap
-│   ├── templates/     # Jinja templates
-│   ├── translations/  # Spanish catalog
-│   └── utils/
-├── docker/            # Container entrypoint
-├── docs/screenshots/
-├── migrations/        # Alembic migrations (the only source of the schema)
-├── tests/
-├── docker-compose.yml
-├── Dockerfile
-├── init_db.py         # Interactive first-time setup
-└── run.py             # Application entry point
-```
-
 ## Development
 
 ```bash
@@ -204,14 +178,9 @@ mypy app                             # type check
 pytest tests/                        # tests
 ```
 
-See [WORKFLOW.md](WORKFLOW.md) for the full development cycle and
-[CONTRIBUTING.md](.github/CONTRIBUTING.md) before opening an issue or a pull request.
-
-## Contributing
-
-Contributions are welcome. Please read the [contributing guidelines](.github/CONTRIBUTING.md)
-and the [code of conduct](.github/CODE_OF_CONDUCT.md). To report a security issue, see
-[SECURITY.md](.github/SECURITY.md).
+Contributions are welcome. [CONTRIBUTING.md](.github/CONTRIBUTING.md) covers the setup, the project
+structure and translations, and [WORKFLOW.md](WORKFLOW.md) the development cycle. To report a
+security issue, see [SECURITY.md](.github/SECURITY.md).
 
 ## License
 
