@@ -1,7 +1,11 @@
 # TimeTrack
 
 [![Tests](https://github.com/PPeitsch/TimeTrack/actions/workflows/test.yaml/badge.svg)](https://github.com/PPeitsch/TimeTrack/actions/workflows/test.yaml)
+[![codecov](https://codecov.io/gh/PPeitsch/TimeTrack/graph/badge.svg)](https://codecov.io/gh/PPeitsch/TimeTrack)
 [![Release](https://img.shields.io/github/v/release/PPeitsch/TimeTrack)](https://github.com/PPeitsch/TimeTrack/releases/latest)
+[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![Flask](https://img.shields.io/badge/Flask-3.1-green.svg)](https://flask.palletsprojects.com/)
+[![Code style: black](https://img.shields.io/badge/Code%20Style-Black-black.svg)](https://github.com/psf/black)
 [![License: MIT](https://img.shields.io/github/license/PPeitsch/TimeTrack.svg)](LICENSE)
 
 A self-hosted web app for one person to log their working hours and know the balance: how much
