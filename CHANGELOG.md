@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-29
+
 ### Security
 - soupsieve 4.1.3, pinned although the app does not import it (it comes with beautifulsoup4, which only parses and does not use CSS selectors here): 2.10 has CVE-2026-126190, CVE-2026-126191 and CVE-2026-126193. It requires Python 3.11.5.
 - certifi 2026.10.19, pinned although the app does not import it (it comes with requests).
@@ -15,8 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dependencies with known vulnerabilities: Flask 3.1.3, Werkzeug 3.1.9, requests 2.34.2, python-dotenv 1.2.4 and pdfplumber 0.11.10 (pdfminer.six 20260107, which no longer loads pickled CMaps from a crafted PDF). Pillow, cryptography, urllib3, idna, soupsieve and Mako are pinned to fixed versions although the app does not import them.
 
 ### Added
+- Docker image published with each release: `ghcr.io/ppeitsch/timetrack`, for amd64 and arm64. `docker-compose.yml` uses it, so the app starts from that file alone, without cloning; `TIMETRACK_VERSION` picks a version.
+- The image runs on its own with SQLite, in the `/data` volume, when `DATABASE_URL` is not set.
 - `/health` for a monitor: public, answers `ok` and the running commit, or 503 when the database does not answer.
 - `/ops/metrics`: counts for a monitor (days logged in the last week, worked and absences, days logged in total, users), with `Authorization: Bearer <OPS_METRICS_TOKEN>`. Without `OPS_METRICS_TOKEN` it answers 404. Never hours, dates or notes.
+
+### Changed
+- Python 3.11.5 is the minimum version (Pillow 13 and soupsieve 4.1.3 require it).
+- README: installation from the published image, and who the app is for. The project structure and translations moved to `CONTRIBUTING.md`.
 
 ## [2.1.0] - 2026-10-04
 
@@ -306,7 +314,8 @@ First release prepared for self-hosting by others: login, a simpler interface, E
 
 
 
-[Unreleased]: https://github.com/PPeitsch/TimeTrack/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/PPeitsch/TimeTrack/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/PPeitsch/TimeTrack/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/PPeitsch/TimeTrack/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/PPeitsch/TimeTrack/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/PPeitsch/TimeTrack/compare/v1.5.2...v2.0.0

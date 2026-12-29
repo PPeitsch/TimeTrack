@@ -4,7 +4,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    FLASK_APP=run.py
+    FLASK_APP=run.py \
+    DATABASE_URL=sqlite:////data/timetrack.db \
+    SECRET_KEY_FILE=/data/secret_key
 
 WORKDIR /app
 

@@ -1,4 +1,5 @@
-# Quick start: `docker compose up --build`, then open http://localhost:8000.
+# Quick start: `docker compose up -d`, then open http://localhost:8000. This file is all it needs.
+# From a clone, `docker compose up --build` builds the image from the code instead.
 # Defaults run the demo (sample data, credentials shown on the login page).
 # Settings can be overridden in a .env file next to this one; see README.md.
 services:
@@ -18,6 +19,7 @@ services:
       retries: 10
 
   web:
+    image: ghcr.io/ppeitsch/timetrack:${TIMETRACK_VERSION:-latest}
     build: .
     restart: unless-stopped
     depends_on:
